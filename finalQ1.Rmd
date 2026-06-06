@@ -1,6 +1,6 @@
 ---
 title: "Final Q1"
-author: "your name here"
+author: "Giovanni Asencio"
 date: "2026-05-15"
 output: html_document
 ---
@@ -10,7 +10,11 @@ knitr::opts_chunk$set(echo = TRUE)
 library(tigerstats)
 library(tidyverse)
 ```
-
+```{r}
+fish <- read.csv("Fish.csv")
+fish3 <- fish %>%
+  filter(Species %in% c("Bream","Perch","Pike"))
+```
 Final Q1.   This question is based on the Fish.csv data set.   The research questions is this:  "Is there a difference in the average weight of the three species of fish- Beam, Perch and Pike?
 
 In the Fish.csv data set, the variables are Species and Weight.
@@ -18,18 +22,50 @@ In the Fish.csv data set, the variables are Species and Weight.
 Your mission, should you decide to accept, is to analyze the Fish data for these species, and answer the research question. 
 
 # Introduction
-
+This project analyzes the Fish.csv data set to determine whether there is a difference in average fish weight among the three species: Bream, Perch, and Pike. The response variable is Weight, which is numerical, and the explanatory variable is Species, which is categorical. The goal is to determine whether average weight differs among species.
 # Methods
-
+Because Weight is a numerical variable and Species is a categorical variable with three groups, graphical and numerical summaries will be used to describe the data. A one-way ANOVA test will be used to determine whether average fish weight differs among the species.
 # Data Description
 
-## Graphial Description 
-
+## Graphical Description 
+```{r}
+ggplot(fish3, aes(x = Species, y = Weight)) +
+  geom_boxplot(fill = "lightblue") +
+  labs(
+    title = "Fish Weight by Species",
+    x = "Species",
+    y = "Weight"
+  )
+```
+The boxplot compares the distribution of fish weights among Bream, Perch, and Pike.
 ## Numberical Description
-
+```{r}
+fish3 %>%
+ group_by(Species) %>%
+ summarise(
+   Mean = mean(Weight),
+   SD = sd(Weight),
+   Min = min(Weight),
+   Max = max(Weight),
+   Count = n()
+ )
+```
 # Inferential results
+```{r}
+fish_anova <- aov(Weight ~ Species, data = fish3)
 
-# Summary and Conclustions
+summary(fish_anova)
+```
+```{r}
+TukeyHSD(fish_anova)
+```
+# Summary and Conclusions
+The boxplot and numerical summaries suggest that fish weight differs among the three species. Bream had an average weight of 618 grams, Perch had an average weight of 382 grams, and Pike had the highest average weight at 719 grams.
 
+The ANOVA test produced a p-value of 0.00025. If there were truly no difference in average fish weight among the species, there would be approximately a 0.025% chance of observing differences this large due to random variation alone. Because this probability is extremely small, we reject the null hypothesis.
+
+The TukeyHSD results showed that Bream and Perch differ significantly in average weight (p = 0.0047), and Pike and Perch also differ significantly in average weight (p = 0.0015). However, there was not enough evidence to conclude that Bream and Pike differ significantly from one another (p = 0.574).
+
+We conclude that fish species is associated with average fish weight. Perch tend to weigh significantly less than both Bream and Pike, while Bream and Pike have similar average weights.
 
 
